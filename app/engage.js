@@ -29,14 +29,15 @@ export const ENGAGE = {
 const STOP = new Set('the a an and or but of to in on at for with by from is was were are be been it its this that these those he she they we you i me him her them his their our your my as so then than just very really into out up down over about after before when while what who how why all some any no not do did does have has had will would can could should there here one two'.split(' '));
 
 /** The most striking word of a caption: a number, then a long or emotional word. */
-export function keyWord(text) {
+export function keyWord(text, names = []) {
+  const skip = new Set((names || []).map((n) => String(n || '').toLowerCase()));
   const words = String(text || '').replace(/[“”"]/g, '').split(/\s+/).map((w) => w.replace(/^[^\w$€£₦#]+|[^\w%]+$/g, '')).filter(Boolean);
   if (!words.length) return '';
   const nums = words.filter((w) => /\d/.test(w));
   if (nums.length) return nums.sort((a, b) => b.length - a.length)[0];
-  const content = words.filter((w) => !STOP.has(w.toLowerCase()) && w.length > 2);
+  const content = words.filter((w) => !STOP.has(w.toLowerCase()) && w.length > 2 && !skip.has(w.toLowerCase()));
   if (!content.length) return '';
-  const strong = /^(never|always|suddenly|secret|dead|death|money|million|billion|free|love|hate|war|fire|run|stop|truth|lie|alone|danger|win|lost|gone|boom|why|how)/i;
+  const strong = /^(never|always|suddenly|secret|dead|death|money|million|billion|free|love|hate|war|fire|run|ran|stop|truth|lie|alone|danger|win|lost|gone|boom|why|how|life|angry|dog|lion|monster|chase|scream|help|trap|escape)/i;
   return content.find((w) => strong.test(w)) || content.sort((a, b) => b.length - a.length)[0];
 }
 
@@ -90,12 +91,14 @@ function bumpAt(t, b) {
   const k = u < .16 ? ez(u / .16) : u < b.len ? 1 : 1 - sm((u - b.len) / .55);
   return 1 + b.amt * k;
 }
-function wrapCamera(sc, bumps, hook) {
+function wrapCamera(sc, bumps, hook, reveals = []) {
   const base = sc.camera;
   sc.camera = (t) => {
     let c = null;
     try { c = (typeof base === 'function' ? base(t) : base) || null; } catch (e) { c = null; }
     c = c ? { ...c } : { zoom: 1, x: 800, y: 450, rot: 0 };
+    // an animal arrives: the camera eases out to show it (and the person beside it), then goes back to the story's own framing
+    for (const r of reveals) { const u = t - r; if (u > 0 && u < 2.2) { const k = u < .35 ? sm(u / .35) : u > 1.7 ? 1 - sm((u - 1.7) / .5) : 1; c.zoom = num(c.zoom, 1) + (1.04 - num(c.zoom, 1)) * k; c.y = num(c.y, 450) + (470 - num(c.y, 450)) * k; } }
     let m = 1;
     for (const b of bumps) m *= bumpAt(t, b);
     if (hook && t < .42) m *= 1 + .16 * (1 - ez(t / .42));       // the film opens on a snap zoom
@@ -138,7 +141,10 @@ export function engageFilm(SC, opts = {}) {
   const starts = [];
   SC.forEach((sc) => { starts.push(T); T += Math.max(.5, num(sc && sc.duration, 5)); });
   total = T;
-  const rehookDue = ENGAGE.rehooks.filter((x) => x < total - 3);
+  // long videos: a re-hook at 15 s, 30 s, 60 s and then every minute, so minute 25 gets the same jolt as second 15
+  const marks = ENGAGE.rehooks.slice(); for (let m = 120; m < total - 3; m += 60) marks.push(m);
+  const rehookDue = marks.filter((x) => x < total - 3);
+  const ACC = ['#ffd54a', '#5ee7ff', '#ff6b9a', '#ffffff', '#9dff6b', '#ffb347'];
   SC.forEach((sc, i) => {
     if (!sc || typeof sc !== 'object') return;
     const dur = Math.max(.5, num(sc.duration, 5)), t0 = starts[i];
@@ -149,6 +155,7 @@ export function engageFilm(SC, opts = {}) {
     quietBefore += quiet0.reduce((a, q) => a + (q.t1 - q.t0 - ENGAGE.gap), 0);
     if (off || sc.chapter) { quietAfter += quiet0.reduce((a, q) => a + (q.t1 - q.t0 - ENGAGE.gap), 0); return; }
     const caps = (sc.captions || []).filter((c) => c && c.text && num(c.from, -1) >= 0);
+    const names = (sc.characters || []).map((c) => c && (c._who || (c.look && c.look.name))).filter(Boolean);
     const bumps = [], pops = [];
     const capIn = (a, b) => caps.filter((c) => num(c.from) > a + .4 && num(c.from) < b - .3);
     // fill, measure again, fill what is still quiet (a few passes)
@@ -168,9 +175,9 @@ export function engageFilm(SC, opts = {}) {
       }
       if (q.t1 - q.t0 > ENGAGE.popGap && pops.length < 1) {
         const c = cands[Math.floor(cands.length / 2)] || caps.find((x) => num(x.from) <= q.t0 + (q.t1 - q.t0) / 2 && num(x.to) > q.t0) || null;
-        const w = c ? keyWord(c.text) : '';
+        const w = c ? keyWord(c.text, names) : '';
         const own = (sc.props || []).filter((p) => p && p.screen && !p._engage).length;
-        if (w && own < 2) { const a = c ? Math.max(q.t0 + .3, num(c.from)) : q.t0 + 1; pops.push(wordPop(w, a, Math.min(dur - .2, a + 1.6), { tall })); }
+        if (w && own < 2) { const a = c ? Math.max(q.t0 + .3, num(c.from)) : q.t0 + 1; pops.push(wordPop(w, a, Math.min(dur - .2, a + 1.6), { tall, accent: ACC[i % ACC.length] })); }
       }
     }
     }
@@ -178,7 +185,7 @@ export function engageFilm(SC, opts = {}) {
     for (const m of rehookDue) {
       if (m < t0 || m >= t0 + dur) continue;
       const lt = m - t0, busy = ev.some((e) => e.w >= 1 && Math.abs(e.t - lt) < .9) || bumps.some((b) => Math.abs(b.t - lt) < 1);
-      if (!busy) { bumps.push({ t: Math.max(.1, Math.min(dur - .6, lt)), len: .9, amt: .1 }); res.fixes.rehooks++; }
+      if (!busy) { bumps.push({ t: Math.max(.1, Math.min(dur - .6, lt)), len: .9, amt: .11 }); res.fixes.rehooks++; }
     }
     // the hook: the film's first second must change something; open with a snap zoom and the strongest word
     let hook = false;
@@ -187,9 +194,12 @@ export function engageFilm(SC, opts = {}) {
       if (!early.length) { hook = true; res.fixes.hook = true; }
       const textEarly = (sc.props || []).some((p) => p && p.screen && Array.isArray(p.show) ? num(p.show[0]) < 2 : p && p.screen);
       const first = caps[0];
-      if (!textEarly && first && !pops.some((p) => p.show[0] < 2.6)) { const w = keyWord(first.text); if (w) pops.unshift(wordPop(w, .25, Math.min(dur - .2, 1.9), { tall })); }
+      if (!textEarly && first && !pops.some((p) => p.show[0] < 2.6)) { const w = keyWord(first.text, names); if (w) pops.unshift(wordPop(w, .25, Math.min(dur - .2, 1.9), { tall })); }
     }
-    if (bumps.length || hook) wrapCamera(sc, bumps, hook);
+    const reveals = (sc.props || []).filter((p) => p && p._creature && !(p.follow && !p._near && false)).map((p) => (Array.isArray(p.show) ? num(p.show[0], 0) : 0)).filter((a) => a > .2 && a < dur - .8);
+    const rv = [...new Set(reveals.map((a) => Math.round(a * 4) / 4))].filter((a, k, arr) => !k || a - arr[k - 1] > 2);
+    if (rv.length) { for (let k = bumps.length - 1; k >= 0; k--) if (rv.some((a) => bumps[k].t > a - .3 && bumps[k].t < a + 2.2)) bumps.splice(k, 1); res.fixes.reveals = (res.fixes.reveals || 0) + rv.length; }
+    if (bumps.length || hook || rv.length) wrapCamera(sc, bumps, hook, rv);
     if (pops.length) sc.props = (sc.props || []).concat(pops);
     // subject separation in close-ups (only for drawn sets with people)
     if ((sc.characters || []).length && !(sc.props || []).some((p) => p && p._engage === 'sep')) { sc.props = [separation(sc)].concat(sc.props || []); res.fixes.separation++; }
@@ -222,6 +232,6 @@ export function artDirectionRule() {
 - LINE ART: clean, confident lines; the outer outline of every shape about twice as thick as the inner detail lines; round line ends and joins (stroke-linecap="round" stroke-linejoin="round"); outlines in a dark shade of the fill colour (not flat grey); shading as 2 to 3 flat tones with soft gradient light, never noisy; no gaps or overlaps in outlines.
 - SHAPE LANGUAGE: round shapes = friendly and safe, squares = strong and stable, triangles and spikes = danger; design villains, heroes and places with it.
 - ALWAYS ALIVE: every set has something moving (leaves, smoke, steam, rain, flickering lights, a passing car, birds, a crowd); light that breathes slightly; no frozen frame.
-- TEXT ON SCREEN: at most 3 words at a time, huge, high contrast, popping in on the word; one number or key word per idea.
+- TEXT ON SCREEN: at most 3 words at a time, huge, high contrast, popping in on the word; one number or key word per idea. NEVER speech or thought bubbles (they cover faces and look cheap): the captions carry the words, the face and body carry the feeling.
 - ENERGY CURVE: hook in the first second (motion + a person + a striking word); something new every 2 to 4 seconds (a shot, a graphic, a word, an action); a bigger surprise around 15 s and 30 s; build to the payoff; the last frame links back to the first so people rewatch.`;
 }

@@ -556,8 +556,12 @@ export function renderHuman(look, P, talk, mo, blk, view, uid, idx) {
   let browWord = explicit ? ex.brow : per.brow;
   if (Lk.mouth === undefined && exWord === '') mouthWord = per.rest;
   if (Lk.brow === undefined && exWord === '') browWord = per.brow;
-  const mood = MOOD_OF[mouthWord] || 'smile';
-  const wide = !!ex.wide || /^(shock|surprised|scared)$/.test(exWord);
+  // the acting face (public/expressions.js) also sets the MOUTH: a scared, sad or angry person no longer keeps their resting smile
+  const emo0 = P.emo && typeof P.emo === 'object' ? P.emo : null;
+  if (emo0 && typeof emo0.m === 'string' && emo0.m) mouthWord = emo0.m;
+  else if (emo0 && Number.isFinite(+emo0.smile)) mouthWord = +emo0.smile < -.25 ? 'frown' : +emo0.smile > .6 ? (mouthWord === 'grin' ? 'grin' : 'smile') : mouthWord;
+  const mood = emo0 && /^(scream|wobble|frown|wail|grit|snarl)$/.test(emo0.mf || '') ? 'sad' : (MOOD_OF[mouthWord] || 'smile');
+  const wide = !!ex.wide || /^(shock|surprised|scared)$/.test(exWord) || !!(emo0 && emo0.ek === 'wide');
   const happyEyes = (mouthWord === 'grin' && browWord === 'happy') || /^(laughing|laugh|love|wink)$/.test(exWord);
   const crying = exWord === 'cry' || exWord === 'crying' || exWord === 'sob';
   const closed = (Number.isFinite(+blk) ? +blk : 1) < .5 || exWord === 'sleepy' && hash01(Math.floor(T * 2)) < .5;

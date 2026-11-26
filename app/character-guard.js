@@ -11,6 +11,7 @@ import { ACTING_MARKER, actingRule } from './acting.js';
 import { DIRECTOR_MARKER, directorRule } from './director.js';
 import { SHOTS_MARKER, shotRule } from './shots.js';
 import { ART_MARKER, artDirectionRule } from './engage.js';
+import { creatureRule } from './creatures.js';
 
 export const CHARACTER_MARKER = 'CHARACTER GUARANTEE';
 export { EXPRESSION_MARKER, expressionRule, ACTING_MARKER, actingRule };
@@ -100,6 +101,7 @@ export function withFacialActing(text, style = 'original') {
   if (!out.includes(DIRECTOR_MARKER) && !out.includes(SHOTS_MARKER)) out = out.trimEnd() + '\n\n' + directorRule();
   if (!out.includes(SHOTS_MARKER)) out = out.trimEnd() + '\n\n' + shotRule({ tall: /aspect:\s*'9:16'|VERTICAL 9:16/.test(out) });
   if (!out.includes(ART_MARKER)) out = out.trimEnd() + '\n\n' + artDirectionRule();
+  if (!out.includes('ANIMALS AND CREATURES (')) out = out.trimEnd() + '\n\n' + creatureRule();
   return out;
 }
 

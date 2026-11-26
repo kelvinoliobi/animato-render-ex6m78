@@ -126,7 +126,8 @@ export function anchorBeat(spec) {
   for (const k of ['shot', 'shots']) if (typeof spec[k] === 'string') spec[k] = fix(spec[k]);
   const props = Array.isArray(spec.p) ? spec.p : Array.isArray(spec.props) ? spec.props : null;
   if (props) for (const p of props) if (Array.isArray(p)) for (let i = 1; i < p.length; i++) {
-    if (p[i] && typeof p[i] === 'object' && !Array.isArray(p[i])) { for (const k of ['t0', 't1', 't2', 'at0', 'until']) if (typeof p[i][k] === 'string') p[i][k] = anchorValue(p[i][k], say, d); }
+    if (p[i] && typeof p[i] === 'object' && !Array.isArray(p[i])) { for (const k of ['t0', 't1', 't2', 'at0', 'until']) if (typeof p[i][k] === 'string') p[i][k] = anchorValue(p[i][k], say, d);
+      if (Array.isArray(p[i].bark)) p[i].bark = p[i].bark.map((v) => anchorValue(v, say, d)); else if (typeof p[i].bark === 'string') p[i].bark = [anchorValue(p[i].bark, say, d)]; }
     else p[i] = anchorValue(p[i], say, d);
   }
   if (typeof spec.flash === 'string') { const v = anchorValue(spec.flash, say, d); if (typeof v === 'number') spec.flash = v; }
@@ -185,6 +186,7 @@ const BODY = {
   stickman: { eye: .88, chin: .77, head: .23, chest: .68, hands: .45, waist: .42, feet: .05 },
   original: { eye: .64, chin: .49, head: .5,  chest: .4,  hands: .25, waist: .22, feet: .05 },
   doodle:   { eye: .67, chin: .42, head: .56, chest: .34, hands: .24, waist: .22, feet: .05 },
+  animal:   { eye: .8, chin: .66, head: .34, chest: .6, hands: .25, waist: .45, feet: .05 },
   custom:   { eye: .84, chin: .74, head: .27, chest: .64, hands: .44, waist: .42, feet: .05 },
 };
 export const bodyOf = (st) => BODY[String(st || '').toLowerCase()] || BODY.custom;
@@ -202,7 +204,7 @@ const headH = (p) => hgt(p) * B(p).head;
 const fitZ = (h) => cl(900 / Math.max(110, h), 1, 4.2);   // the zoom at which `h` scene units fill the frame height
 const sz = (p) => cl(p.s / .85, .45, 1.8);                // the person's size relative to a normal main character
 // frame heights for the classic shot sizes (scene units), whatever the style's proportions
-const closeH = (p) => Math.min(hgt(p) * .56, Math.max(headH(p) * 1.7, hgt(p) * .3));
+const closeH = (p) => Math.min(hgt(p) * .56, Math.max(headH(p) * 1.7, hgt(p) * .25));
 const medH = (p) => Math.min(hgt(p) * .8, Math.max(headH(p) * 2.4, hgt(p) * .6));
 const eyesH = (p) => Math.min(hgt(p) * .3, Math.max(headH(p) * .7, hgt(p) * .14));
 

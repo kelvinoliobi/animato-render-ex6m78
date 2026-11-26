@@ -5,6 +5,8 @@
 // does not already show them, adds the matching picture at the moment the word is said, in a free spot away from the people.
 // A pure function of its inputs, so the preview and the export match.
 
+import { animalsIn } from './creatures.js';
+
 const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d);
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -67,6 +69,31 @@ const mentioned = (rawProps, name) => {
  */
 export function autoProps(narration, dur, rawProps, characters, opts = {}) {
   const D = Math.max(.8, num(dur, 5));
+  // ANIMALS FIRST: the person asked for a dog, a cat, a lion... if the words name one and the beat never shows it, the app's own animal
+  // is added (running after the person when the words say it chases them, barking or roaring on the word)
+  const zoo = [];
+  try {
+    const raw = JSON.stringify(rawProps || []).toLowerCase();
+    const main = (characters || []).find((c) => c && c._who && !(c.par < 0)) || null;
+    for (const a of animalsIn(narration)) {
+      if (raw.includes("'" + a.kind) || raw.includes('"' + a.kind) || raw.includes(a.word.toLowerCase())) continue;
+      const t = r2(cl(.15 + a.at * (D - .6), .1, D - .5));
+      for (let i = 0; i < a.count; i++) {
+        const ex = { auto: true }; if (a.voice) ex.bark = [r2(Math.min(D - .4, t + .2 + i * .3))];
+        if (a.chase && main) zoo.push(['animal', a.kind, 0, 800 + i * 6, 1 - i * .06, r2(Math.max(0, t - .6 - i * .25)), 'run', { ...ex, chase: main._who, dx: -320 - i * 220 }]);
+        else {
+          // beside the person (so the usual shots of them include it), doing what the words say
+          const mx = main ? num(main.x, 800) : 800, side = mx < 800 ? 1 : -1, x = cl(mx + side * (230 + i * 170), 160, 1440);
+          const g = /\b(sleep|slept|asleep|nap|napp|snor)/i.test(narration) ? 'sleep' : /\b(sat|sits|sitting|sit)\b/i.test(narration) ? 'sit' : /\b(walk|came|enter|appear|step)/i.test(narration) ? 'walk' : /\b(ran|run|running|rush|chas)/i.test(narration) ? 'run' : 'idle';
+          if (main && g !== 'walk' && g !== 'run') zoo.push(['animal', a.kind, 0, 805, 1 - i * .06, r2(Math.max(0, t - .3)), g, { ...ex, chase: main._who, near: true, dx: side * (190 + i * 150) }]);
+          else zoo.push(['animal', a.kind, x, 805, 1 - i * .06, r2(Math.max(0, t - .3)), g, g === 'walk' || g === 'run' ? { ...ex, to: x - side * 120 } : ex]);
+        }
+      }
+    }
+  } catch (e) { /* the words are only a hint */ }
+  return zoo.concat(autoItems(narration, D, rawProps, characters, opts));
+}
+function autoItems(narration, D, rawProps, characters, opts) {
   const have = Array.isArray(rawProps) ? rawProps.length : 0;
   const max = Math.max(0, Math.min(num(opts.max, 2), 5 - have));
   if (!max) return [];

@@ -166,12 +166,12 @@ thumbnail({aspect:'16:9', background:LOC.office(), tint:['#ff0033',.08], camera:
   {n:7, see:'Mara cheers on a rooftop with a cheering crowd', do:{hero:'cheer'}, build:[]}
 ]);`,
     '',
-    `beat({n:'Hook', d:${d[0]}, s:'street', m:'night', light:{x:1250,y:150,color:'#9fb7ff'}, shot:'establish@0->feet:hero@"Mara"->close:hero@"crazy"', a:[['hero','walkR@0->idle@"crazy"',[${tall ? '700,820' : '200,700'}],[790,800],{brow:'sad',mouth:'flat',face:'hopeful@0->worried@3.4'}]], p:[['tag','CITY · 3 YEARS AGO',${X.tag},120,0.3,5.5],['item','coin','$100',${X.prop1},560,1.1,1.0],['bubble','One chance...',${tall ? 800 : 640},300,'think',2.4,5.8]], say:'${q(narration[0])}'});`,
-    `beat({n:'Nobody believed', d:${d[1]}, s:'bank', m:'cold', shot:'two:hero+boss@0->low:boss@"laughed"->high:hero@"friends"->close:hero@"stop"', a:[['hero','react:sad',${X.near},{view:'front',face:'embarrassed@0->sad@2.8'}],['boss','react:laugh',${X.far},{brow:'happy',mouth:'grin',face:'laughing@0->smug@3.6'}]], p:[['headline','LOAN DENIED','BANK',0.5,5.4],['item','cross',null,${tall ? 800 : 1250},300,1.0,1.4],['bubble','HA HA HA',${X.far},330,'say',1.6,5.4]], say:'${q(narration[1])}'});`,
+    `beat({n:'Hook', d:${d[0]}, s:'street', m:'night', light:{x:1250,y:150,color:'#9fb7ff'}, shot:'establish@0->feet:hero@"Mara"->close:hero@"crazy"', a:[['hero','walkR@0->idle@"crazy"',[${tall ? '700,820' : '200,700'}],[790,800],{brow:'sad',mouth:'flat',face:'hopeful@0->worried@3.4'}]], p:[['tag','CITY · 3 YEARS AGO',${X.tag},120,0.3,5.5],['item','coin','$100',${X.prop1},560,1.1,1.0],['card','ONE CHANCE...',800,170,72,'#ffd54a',2.4,5.8]], say:'${q(narration[0])}'});`,
+    `beat({n:'Nobody believed', d:${d[1]}, s:'bank', m:'cold', shot:'two:hero+boss@0->low:boss@"laughed"->high:hero@"friends"->close:hero@"stop"', a:[['hero','react:sad',${X.near},{view:'front',face:'embarrassed@0->sad@2.8'}],['boss','react:laugh',${X.far},{brow:'happy',mouth:'grin',face:'laughing@0->smug@3.6'}]], p:[['headline','LOAN DENIED','BANK',0.5,5.4],['item','cross',null,${tall ? 800 : 1250},300,1.0,1.4],['card','HA HA HA',800,170,72,'#ffd54a',1.6,5.4]], say:'${q(narration[1])}'});`,
     `beat({n:'Building it', d:${d[2]}, s:'garage', m:'night', light:{x:${X.c},y:420,color:'#8fd3ff'}, shot:'hands:hero@0->medium:hero@"night"->push:hero@"users"', a:[['hero','type@0->cheer@4.4',${X.c},[780,800],{brow:'calm',mouth:'smile',face:'tired@0->determined@2.2->excited@4.2'}]], p:[['chart',[1,2,3,5,9,16,30],${tall ? 800 : 1100},${tall ? 380 : 330},${tall ? 400 : 360},200,'USERS',0.8,5.8],['counter',0,10000,'','',800,140,0.6,5.6,'#6fe08a'],['item','laptop','APP',${tall ? 800 : 480},${tall ? 640 : 620},1.0,0.4]], say:'${q(narration[2])}'});`,
     `beat({n:'The turn', chapter:true, d:3.4, say:'${q(narration[3])}'});`,
     `beat({n:'The offer', d:${d[4]}, s:'office', m:'tense', shot:'low:boss@0->ots:hero>boss@"offered"->push:boss@"walk"', flash:1.4, a:[['boss','speak:front',${X.far},{brow:'angry',mouth:'smirk',face:'smug@0->scheming@3'}],['hero','react:shock',${X.near},{view:'back'}]], p:[['headline','BUYOUT OFFER','BREAKING',0.4,5.2],['item','bag','$1,000,000',${tall ? 800 : 800},520,1.3,0.8],['spot',${tall ? 800 : 800},520,260,'#ffd54a',0.8,5.2]], say:'${q(narration[4])}'});`,
-    `beat({n:'The choice', d:${d[5]}, s:'office', m:'tense', shot:'eyes:hero@0->close:hero@"users"->push:hero@"did"', a:[['hero','react:think@0->fist@3.6',${X.c},{view:'front',scale:0.9,face:'worried@0->thinking@1.6->determined@3.4'}]], p:[['item','check','OFFER',${tall ? 800 : 1150},330,1.0,0.5],['bubble','Is this the end?',${tall ? 800 : 640},280,'think',1.2,5.2],['dim',0.25,0,5.4]], say:'${q(narration[5])}'});`,
+    `beat({n:'The choice', d:${d[5]}, s:'office', m:'tense', shot:'eyes:hero@0->close:hero@"users"->push:hero@"did"', a:[['hero','react:think@0->fist@3.6',${X.c},{view:'front',scale:0.9,face:'worried@0->thinking@1.6->determined@3.4'}]], p:[['item','check','OFFER',${tall ? 800 : 1150},330,1.0,0.5],['card','IS THIS THE END?',800,170,72,'#ffd54a',1.2,5.2],['dim',0.25,0,5.4]], say:'${q(narration[5])}'});`,
     `beat({n:'No deal', d:${d[6]}, s:'rooftop', m:'warm', light:{x:1300,y:200,color:'#ffcf8a'}, shot:'close:hero@0->low:hero@"word"->pull:hero@"company"', flash:0.4, a:[['hero','present@0->cheer@2.4',${tall ? 800 : 640},[780,800],{brow:'happy',mouth:'grin',face:'proud@0->excited@2.2'}],['crowd',6,'cheer',840,{view:'back',scale:0.4,par:-0.25}]], p:[['counter',0,1000000000,'$','',800,150,0.5,4.9,'#ffd54a'],['item','trophy',null,${tall ? 800 : 1150},560,1.2,1.2],['year',2021,2026,${tall ? 800 : 1380},300,0.3,5.2]], say:'${q(narration[6])}'});`,
     '// END OF FILE',
   ];
@@ -186,7 +186,7 @@ const FREEDOM = `YOUR CREATIVE TOOLS (all of these work inside beat({...}); mix 
 - YOUR OWN ANIMATION: any prop can be a raw object with its own JavaScript: {svg:'<g>...</g>', x:800, y:500, show:[0.5,5], layer:'back'|'front', animate:t=>({x:Math.sin(t*2)*40, y:-t*30, rot:t*90, scale:1+t*.1, opacity:1})}, or {svgFn:t=>'<g>...drawn for time t...</g>', x:800, y:450} for things that change shape (rain falling, fire flickering, a door swinging open, a glass filling, money raining, a bar growing, lightning). Add screen:true to draw on top of the camera (titles, HUDs).
 - YOUR OWN CAMERA (only for a move no shot word covers): c:t=>({zoom:1+t*.05, x:800, y:450, rot:0}).
 - THE CHARACTERS come from the app (the chosen style). You direct them with moves, expressions, positions, size and timing. People ALWAYS face the camera: walking and running are shown facing the camera while the camera pans to follow them; turned away = view:'back'. Never a side view.
-- Draw with care: layered shapes, gradients, shadows, highlights, a clear light source, colours from one palette. Every drawing must read instantly on a phone. SVG only (no <image>, no <script>, no external links); give every gradient id a unique name.`;
+- Draw with care: layered shapes, gradients, shadows, highlights, one light source, one palette; it must read instantly on a phone. SVG only (no <image>, <script> or links); unique gradient ids.`;
 
 const SCENE_BY_SCENE = `SCENE BY SCENE: THE PICTURE IS WHAT THE NARRATOR SAYS (this is the most important rule; work in this order, and nothing limits what you may draw):
 1. Cut the narration into scenes: one scene = one sentence or one action. Number them 1, 2, 3...
@@ -214,6 +214,7 @@ const MISTAKES = `MISTAKES THAT BREAK THE FILE (wrong -> right):
 - the narrator says "she tied the towel" and nobody holds a towel  ->  draw SVGS.towel and give it {hold:'amara'}, then {wear:'amara',at:'waist'} on "tied", with shot hands:amara@"tied".
 - movie(...) again in part 2  ->  movie() and thumbnail() appear ONLY in part 1. Never write voiceover(): the app makes the voiceover script from your say lines.
 - writing the story as chat text, "Here is your file" or "Shall I continue?"  ->  the code (or the zip) is the whole answer; parts follow one another without asking.
+- a speech or thought bubble  ->  never (captions carry the words); the face shows the feeling, the key word goes big: ['card','NO WAY',800,170,80,'#ffd54a',t0,t1].
 - one face for the whole beat ({brow:'sad',mouth:'flat'} and nothing else)  ->  add face:'worried@0->shocked@2.2' so the face changes with the story. Words outside the EMOTIONS list (terrified, grumpy) are ignored: use scared, angry.
 - view:'side' or walkR:side  ->  never. People always face the camera; c:'panR' / 'panL' / 'cover' follows them.
 - no storyboard([...]) before the first beat  ->  the storyboard comes FIRST, one entry per beat, then the beats in the same order.
@@ -221,11 +222,11 @@ const MISTAKES = `MISTAKES THAT BREAK THE FILE (wrong -> right):
 
 const RECIPES = `BEAT RECIPES (copy the shape, change the words):
 HOOK (beat 1, 3 to 6 s, starts in the middle of the action):
-  beat({n:'Hook', s:'street', m:'rain', shot:'crash:hero@0->feet:hero@1.2->reaction:hero@3.3', flash:1.2, a:[['hero','runR@0->react:shock@3.5',[200,700],[790,800],{face:'scared@0->shocked:1.3@3.3'}]], p:[['headline','30 DAYS LEFT','BREAKING',0.4,4.8],['item','clock',null,1200,300,1.1,0.8],['bubble','Not again!',640,300,'say',1.5,4.5]], say:'...'});
+  beat({n:'Hook', s:'street', m:'rain', shot:'crash:hero@0->feet:hero@1.2->reaction:hero@3.3', flash:1.2, a:[['hero','runR@0->react:shock@3.5',[200,700],[790,800],{face:'scared@0->shocked:1.3@3.3'}]], p:[['headline','30 DAYS LEFT','BREAKING',0.4,4.8],['item','clock',null,1200,300,1.1,0.8],['card','NOT AGAIN!',800,170,72,'#ffd54a',1.5,4.5]], say:'...'});
 EXPLAIN (a fact, a number or a trend):
   beat({n:'The numbers', s:'office', m:'calm', shot:'medium:hero@0->push:hero@3', a:[['hero','present',520,{view:'front'}]], p:[['chart',[2,3,5,8,13,21],1100,340,360,200,'SALES',0.8,5.5],['counter',0,50000,'$','',800,140,0.6,5.5,'#6fe08a'],['tag','2024 · Q3',1380,110,0.3,5.5]], say:'...'});
 EMOTION (close-up, nobody else needed):
-  beat({n:'Alone', s:'apartment', m:'night', shot:'high:hero@0->push:hero@2->eyes:hero@4', a:[['hero','react:sad@0->idle@3',800,{view:'front',scale:0.9,face:'sad@0->disappointed@2.6'}]], p:[['item','heart',null,1150,320,1.0,1.0],['bubble','Why me?',640,300,'think',1.2,4.8]], say:'...'});
+  beat({n:'Alone', s:'apartment', m:'night', shot:'high:hero@0->push:hero@2->eyes:hero@4', a:[['hero','react:sad@0->idle@3',800,{view:'front',scale:0.9,face:'sad@0->disappointed@2.6'}]], p:[['item','heart',null,1150,320,1.0,1.0],['card','WHY ME?',800,170,72,'#ffd54a',1.2,4.8]], say:'...'});
 SHORT-FILM STORY (a HUD timer on top, close-ups, sticky notes for rules):
   beat({n:'3:12 AM', s:'apartment', m:'night', shot:'eyes:hero@0->close:hero@1.6', a:[['hero','react:shock@0.4',800,{scale:0.95}]], p:[['timer','IMPACT IN',898,893,800,90,0,4.8,'#e74c3c'],['phone','3:12',['EMERGENCY ALERT','Mom: missed call'],800,330,0.3,4.6]], say:'...'});
 MONTAGE: one icon per idea, each popping in on its own word: p:[['item','house','HOME',420,260,1,0.6,2.4],['item','laptop','WORK',800,230,1,2,3.9],['item','heart','LOVE',1180,260,1,3.5,6]]
@@ -253,7 +254,7 @@ beat({
                                         //   options: brow, mouth = the resting face;  face = the feelings that cross it during the beat
   p:[                                   // PROPS, 3 or more per beat (times can be words too: '@"door"')
     ['item','phone',null,1180,560,1.1,'@"saw"'],
-    ['bubble','Who is there?',640,300,'think','@"door"']
+    ['card','WHO IS THERE?',800,170,72,'#ffd54a','@"door"']
   ],
   say:'She walked to the window and saw the door move.'   // the exact narration of this beat; the caption and the voiceover script are made from it
 });
@@ -272,7 +273,6 @@ const PROPS = `PROP TUPLES (inside p:[ ... ]):
 ['year',from,to,x,y,t0,t1]                          year ticking forward
 ['chart',[numbers],x,y,w,h,'LABEL',t0,t1]           line chart that draws itself
 ['bars',[numbers],['A','B','C'],x,y,t0]             bar chart
-['bubble','TEXT',x,y,'say' or 'think',t0,t1]        speech or thought bubble
 ['bullets',['one','two','three'],x,y,t0]            list that appears line by line
 ['fly','bill',8,x0,y0,x1,y1,t0]                     icons flying from one place to another
 ['stack','coin',6,x,y,t0]                           icons stacking up
@@ -329,7 +329,7 @@ const VERTICAL_RULES = `TIKTOK VERTICAL CANVAS (9:16): the app crops the wide 16
 - Write the scene exactly as for a wide video: put people where the story needs them on the wide stage (x 300 to 1300), about 150 to 250 apart, never on top of each other. Do NOT squeeze everyone into x 640 to 960 and do NOT shrink or zoom to fit: the app scales them down, staggers them in rows and frames the group.
 - At most 3 main people in one shot (more only as small background crowds). Use close-ups with one person for feelings.
 - Props, icons and pictures sit ABOVE the heads (y 120 to 330), near the middle (x 650 to 950); keep the bottom quarter calm for captions.
-- Text is short: bubbles 1 to 3 words, headlines 2 to 4 words. No thumbnail() in this video.
+- Text is short: kinetic words 1 to 3 words, headlines 2 to 4 words. No thumbnail() in this video.
 - Open on the face or the problem in the first second. Fast cuts: aim for beats of 3.5 to 5 s.`;
 
 function platformLine(vo) {
@@ -478,7 +478,7 @@ export function buildGuidedPrompt({
   const brief = [
     `- TITLE: ${title || '(invent a title that makes people curious)'}`,
     hasScript ? '' : `- IDEA: ${idea || '(invent a gripping story with a surprising turn)'}`,
-    `- CAST: ${cast || '(invent 2 to 3 characters with different looks and clear roles)'}`,
+    `- CAST: ${cast || '(invent 2 to 3 characters with clear roles: people, animals or creatures, exactly what the idea needs)'}`,
     `- SETTING: ${setting || '(the places the story needs: draw them as your own SETS, or use the LOCATIONS words)'}`,
     `- AUDIENCE: ${audience}   TONE: ${tone}   FORMAT: ${formatLabel}`,
     extra ? `- EXTRA DIRECTIONS: ${extra}` : '',

@@ -15,6 +15,7 @@
 // No regex look-behind anywhere (older iPhones cannot read it).
 
 import { parseShots, shotCamera, frameShot } from './shots.js';
+import { creatureHeight } from './creatures.js';
 
 const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d);
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -393,9 +394,23 @@ export function directScenes(SC, opts = {}) {
       if (list.length) {
         const tracks = sampleTracks(cast, probe, dur, opts.style);
         const main = tracks.find((tr) => talkerOf(tr.c)) || tracks[0];
+        // animals the app draws (['animal',...]) can be filmed too: shot:'low:lion@0->pov:tunde>dog@2'
+        const zoo = (sc.props || []).filter((p) => p && p._creature).map((p) => {
+          const a = [], step = .1, n = Math.ceil(dur / step) + 1, h = creatureHeight(p._creature) * num(p.scale, 1) / 598;
+          const ft = p.follow ? tracks.find((tr) => nameOf(tr.c) === String(p.follow).toLowerCase()) : null;
+          for (let i = 0; i < n; i++) {
+            const t = Math.min(dur, i * step); let dx = 0;
+            try { const an = typeof p.animate === 'function' ? p.animate(t) : null; dx = num(an && an.x, 0); } catch (e) { dx = 0; }
+            if (ft) { const q = posOf(ft, t); a.push({ x: q.x + num(p.fdx, 0) * q.s, y: q.y, s: h * q.s / .84 }); }
+            else a.push({ x: num(p.x, 800) + dx, y: num(p.y, 800), s: h });
+          }
+          return { c: { _who: String(p._who || p._creature) }, a, step, st: 'animal' };
+        });
         const find = (name) => {
           const n = String(name || '').toLowerCase().trim();
           if (!n) return main;
+          const z = zoo.find((tr) => tr.c._who.toLowerCase() === n || tr.c._who.toLowerCase().indexOf(n) === 0 || n.indexOf(tr.c._who.toLowerCase()) === 0);
+          if (z && !tracks.some((tr) => nameOf(tr.c) === n)) return z;
           return tracks.find((tr) => nameOf(tr.c) === n) || tracks.find((tr) => nameOf(tr.c).indexOf(n) === 0 || (nameOf(tr.c) && n.indexOf(nameOf(tr.c)) === 0)) || main;
         };
         // livePos (vertical films): where the person was really drawn in the last frame, when it is this scene and this moment
@@ -422,6 +437,18 @@ export function directScenes(SC, opts = {}) {
     const tracks = sampleTracks(cast, probe, dur, opts.style);
     const byChar = new Map(tracks.map((tr) => [tr.c, tr]));
     const shots = shotList(events, dur, byChar, cast);
+    // an animal the words named (the app's own, ['animal',...]) appears: the camera widens so it is seen, then the story goes on
+    for (const p of sc.props || []) {
+      if (!p || !p._creature) continue;
+      const a = Array.isArray(p.show) ? num(p.show[0], 0) : 0;
+      if (a < .3 || a > dur - 1) continue;
+      let i = shots.findIndex((x) => x.t0 > a);
+      if (i < 0) i = shots.length;
+      const prev = shots[i - 1];
+      if (prev && Math.abs(prev.t0 - a) < .5) { prev.kind = 'reveal'; continue; }
+      shots.splice(i, 0, { t0: r2(a + .05), kind: 'reveal', subj: null, obj: null });
+    }
+    shots.forEach((x, i) => { x.t1 = i + 1 < shots.length ? shots[i + 1].t0 : dur; });
     if (!shots.length) continue;
     sc.camera = buildCamera(shots, tracks);
     sc._wk = -1;                         // the director follows the action itself: the app's own "follow the walker" would fight it
